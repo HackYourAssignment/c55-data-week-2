@@ -15,6 +15,7 @@ The transform layer never opens files or prints. All I/O lives here.
 Run from the task-1/ directory:
     python -m src.pipeline
 """
+
 import csv
 from dataclasses import asdict
 from pathlib import Path
@@ -32,13 +33,18 @@ from .transforms import (
 def read_csv(path: str) -> list[dict]:
     """Read a CSV file into a list of dicts. I/O only — no business rules."""
     # TODO: implement using csv.DictReader.
-    raise NotImplementedError
+    with open(path, "r", newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        return list(reader)
 
 
 def write_csv(rows: list[dict], path: str) -> None:
     """Write a list of dicts to CSV. I/O only — no business rules."""
     # TODO: implement using csv.DictWriter.
-    raise NotImplementedError
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys() if rows else [])
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def run() -> None:
@@ -48,13 +54,17 @@ def run() -> None:
     data = filter_zero_quantity(data)
     data = calculate_revenue(data)
 
+    for row in data:
+        row["price"] = float(row["price"])
+        row["quantity"] = int(row["quantity"])
+        row["revenue"] = float(row["revenue"])
+        row["vat"] = float(row["vat"])
     # Materialise as Transaction instances so the dataclass __post_init__
     # acts as a final guard before serialisation.
     # TODO: cast price / quantity / revenue / vat to the right types here
     # if your transforms left them as strings, then iterate over `data`
     # to build Transaction(**row) for each cleaned row.
     transactions = [Transaction(**row) for row in data]
-
     # Output dir must exist. Use pathlib for cross-platform safety.
     Path(OUTPUT_PATH).parent.mkdir(parents=True, exist_ok=True)
     write_csv([asdict(t) for t in transactions], OUTPUT_PATH)
