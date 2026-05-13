@@ -30,4 +30,19 @@ from dataclasses import dataclass
 # Replace this stub with your dataclass:
 @dataclass
 class Transaction:
-    transaction_id: int  # TODO: replace this stub with the full field list above
+    transaction_id: int 
+    product_name: str # TODO: replace this stub with the full field list above
+    category: str
+    price: float
+    quantity: int
+    customer_email: str
+    date: str
+    revenue: float = 0.0
+    vat: float = 0.0
+
+    def __post_init__(self):
+        if (self.price <= 0):
+            raise ValueError(f"{self.price} must be greater than zero ")
+        
+        if (not self.product_name.strip()):
+         raise ValueError(f"{self.product_name} cannot be empty")

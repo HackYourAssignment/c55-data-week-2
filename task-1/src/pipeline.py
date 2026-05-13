@@ -32,13 +32,20 @@ from .transforms import (
 def read_csv(path: str) -> list[dict]:
     """Read a CSV file into a list of dicts. I/O only — no business rules."""
     # TODO: implement using csv.DictReader.
+    with open(path, mode='r', encoding='utf-8') as file:
+        reader = csv.DictReader(file)
+        return list(reader)
     raise NotImplementedError
 
 
 def write_csv(rows: list[dict], path: str) -> None:
     """Write a list of dicts to CSV. I/O only — no business rules."""
     # TODO: implement using csv.DictWriter.
-    raise NotImplementedError
+    with open(path, mode='w', encoding='utf-8', newline='') as file:
+        if rows:
+            writer = csv.DictWriter(file, fieldnames=rows[0].keys())
+            writer.writeheader()
+            writer.writerows(rows)
 
 
 def run() -> None:
@@ -50,10 +57,16 @@ def run() -> None:
 
     # Materialise as Transaction instances so the dataclass __post_init__
     # acts as a final guard before serialisation.
-    # TODO: cast price / quantity / revenue / vat to the right types here
-    # if your transforms left them as strings, then iterate over `data`
-    # to build Transaction(**row) for each cleaned row.
-    transactions = [Transaction(**row) for row in data]
+    # The transforms layer returns cleaned dicts; iterate over them to build
+    # Transaction instances, which validates all fields in __post_init__.
+    transactions = []
+    for row in data:
+        # Cast string fields to correct types before creating Transaction
+        row['price'] = float(row['price'])
+        row['quantity'] = int(row['quantity'])
+        row['revenue'] = float(row['revenue'])
+        row['vat'] = float(row['vat'])
+        transactions.append(Transaction(**row))   
 
     # Output dir must exist. Use pathlib for cross-platform safety.
     Path(OUTPUT_PATH).parent.mkdir(parents=True, exist_ok=True)
