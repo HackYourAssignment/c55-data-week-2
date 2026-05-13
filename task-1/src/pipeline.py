@@ -32,13 +32,19 @@ from .transforms import (
 def read_csv(path: str) -> list[dict]:
     """Read a CSV file into a list of dicts. I/O only — no business rules."""
     # TODO: implement using csv.DictReader.
-    raise NotImplementedError
-
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        return [dict(row) for row in reader]
 
 def write_csv(rows: list[dict], path: str) -> None:
     """Write a list of dicts to CSV. I/O only — no business rules."""
     # TODO: implement using csv.DictWriter.
-    raise NotImplementedError
+    if not rows :
+        return
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def run() -> None:
@@ -53,7 +59,16 @@ def run() -> None:
     # TODO: cast price / quantity / revenue / vat to the right types here
     # if your transforms left them as strings, then iterate over `data`
     # to build Transaction(**row) for each cleaned row.
-    transactions = [Transaction(**row) for row in data]
+    transactions = []
+    for row in data:
+        typed_row ={**row,
+            "transaction_id" : int(row.get("transaction_id",0)),
+            "price": float(row.get("price",0)),
+            "quantity":int(row.get("quantity",0)),
+            "revenue": float(row.get("revenue",0)),
+            "vat": float(row.get("vat",0))
+        }
+        transactions.append(Transaction(**typed_row))
 
     # Output dir must exist. Use pathlib for cross-platform safety.
     Path(OUTPUT_PATH).parent.mkdir(parents=True, exist_ok=True)
