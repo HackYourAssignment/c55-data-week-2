@@ -17,6 +17,7 @@ Run from the task-1/ directory:
 """
 import csv
 from dataclasses import asdict
+from importlib.resources import path
 from pathlib import Path
 
 from .config import INPUT_PATH, OUTPUT_PATH
@@ -31,31 +32,45 @@ from .transforms import (
 
 def read_csv(path: str) -> list[dict]:
     """Read a CSV file into a list of dicts. I/O only — no business rules."""
-    # TODO: implement using csv.DictReader.
-    raise NotImplementedError
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        return list(reader)
+    
 
 
 def write_csv(rows: list[dict], path: str) -> None:
     """Write a list of dicts to CSV. I/O only — no business rules."""
-    # TODO: implement using csv.DictWriter.
-    raise NotImplementedError
+    if not rows:
+        return
+
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def run() -> None:
+    
     raw = read_csv(INPUT_PATH)
     data = remove_invalid(raw)
     data = clean_fields(data)
     data = filter_zero_quantity(data)
     data = calculate_revenue(data)
+    transactions = [
+        Transaction(
+        transaction_id=int(row["transaction_id"]),
+        product_name=row["product_name"],
+        category=row["category"],
+        price=float(row["price"]),
+        quantity=int(row["quantity"]),
+        customer_email=row["customer_email"],
+        date=row["date"],
+        revenue=float(row["revenue"]),
+        vat=float(row["vat"]),
+    )
+    for row in data
+]
 
-    # Materialise as Transaction instances so the dataclass __post_init__
-    # acts as a final guard before serialisation.
-    # TODO: cast price / quantity / revenue / vat to the right types here
-    # if your transforms left them as strings, then iterate over `data`
-    # to build Transaction(**row) for each cleaned row.
-    transactions = [Transaction(**row) for row in data]
-
-    # Output dir must exist. Use pathlib for cross-platform safety.
     Path(OUTPUT_PATH).parent.mkdir(parents=True, exist_ok=True)
     write_csv([asdict(t) for t in transactions], OUTPUT_PATH)
 
