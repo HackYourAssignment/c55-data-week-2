@@ -162,3 +162,5 @@ venv/
 .venv/
 task-*/venv/
 task-*/.venv/
+__pycache__/
+*.pyc
