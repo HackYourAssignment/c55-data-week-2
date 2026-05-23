@@ -27,6 +27,7 @@ def test_remove_invalid_drops_empty_names():
     assert len(result) == 1
     assert result[0]["product_name"] == "Laptop"
     assert result[0]["price"] == 999.99
+
 def test_clean_fields_normalizes_names():
     data = [
     {
@@ -39,17 +40,18 @@ def test_clean_fields_normalizes_names():
     assert result[0]["product_name"] == "Laptop Stand"
     assert result[0]["customer_email"] == "zeus@olympus.org"
     assert result[0]["category"] == "Unknown"
+
 def test_calculate_revenue_adds_fields():
     data =[
         {
             "product_name": "Laptop",
-            "price": "1000",
-            "quantity": "2"
+            "price": "100",
+            "quantity": "3"
         }
     ]
     result = calculate_revenue(data)
-    assert result[0]["revenue"] == 2000.0
-    assert result[0]["vat"] == 420.0
+    assert result[0]["revenue"] == 300.0
+    assert result[0]["vat"] == 63.0
 
 def test_no_mutation():
     data = [

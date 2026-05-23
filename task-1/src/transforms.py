@@ -86,13 +86,7 @@ def calculate_revenue(rows: list[dict], vat_rate: float = 0.21) -> list[dict]:
             clean_row["revenue"] = revenue
             clean_row["vat"] = vat
         except (ValueError, TypeError):
-            clean_row["price"] = 0.0
-            clean_row["quantity"] = 0  
-            clean_row["revenue"] = 0.0
-            clean_row["vat"] = 0.0
-
-        clean_rows.append(clean_row)
-    return clean_rows
+            continue  # Skip rows where price or quantity is not a valid number
 
 
 def filter_zero_quantity(rows: list[dict]) -> list[dict]:

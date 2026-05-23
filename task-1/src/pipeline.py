@@ -17,7 +17,6 @@ Run from the task-1/ directory:
 """
 import csv
 from dataclasses import asdict
-from importlib.resources import path
 from pathlib import Path
 
 from .config import INPUT_PATH, OUTPUT_PATH
