@@ -11,30 +11,82 @@ import pytest
 from src.transforms import (
     calculate_revenue,
     clean_fields,
-    filter_zero_quantity,
     remove_invalid,
 )
 
 
 def test_remove_invalid_drops_empty_names():
-    # TODO: feed in 3 rows (one valid, one empty product_name, one
-    # whitespace-only product_name); assert only the valid one survives.
-    raise NotImplementedError
+    rows = [
+        {"product_name": "Laptop", "price": 100.0},
+        {"product_name": "", "price": 50.0},
+        {"product_name": "   ", "price": 25.0},
+    ]
 
+    result = remove_invalid(rows)
 
-def test_clean_fields_normalizes_names():
-    # TODO: feed a row with messy product_name and uppercase email; assert
-    # the output has stripped + title-cased name and lowercase email.
-    raise NotImplementedError
+    assert len(result) == 1
+    assert result[0]["product_name"] == "Laptop"
+
+@pytest.mark.parametrize(
+    "raw_name, raw_email, expected_name, expected_email",
+    [
+        ("  laptop stand  ", "  USER@EXAMPLE.COM  ", "Laptop Stand", "user@example.com"),
+        ("MOUSE", "CUSTOMER@MAIL.COM", "Mouse", "customer@mail.com"),
+    ],
+)
+
+def test_clean_fields_normalizes_names(
+    raw_name: str,
+    raw_email: str,
+    expected_name: str,
+    expected_email: str,
+):
+    rows = [
+        {
+            "product_name": raw_name,
+            "customer_email": raw_email,
+            "category": "accessories",
+        }
+    ]
+
+    result = clean_fields(rows)
+
+    assert result[0]["product_name"] == expected_name
+    assert result[0]["customer_email"] == expected_email
 
 
 def test_calculate_revenue_adds_fields():
-    # TODO: feed a row with price=100, quantity=3; assert output has
-    # revenue=300.0 and vat=63.0 (default VAT rate is 0.21).
-    raise NotImplementedError
+    rows = [
+        {
+            "product_name": "Laptop",
+            "price": 100,
+            "quantity": 3,
+        }
+    ]
+
+    result = calculate_revenue(rows)
+
+    assert result[0]["revenue"] == 300.0
+    assert result[0]["vat"] == 63.0
 
 
 def test_no_mutation():
-    # TODO: feed in a list, run any transform on it, assert the original
-    # list is unchanged. This is the most important test in the file.
-    raise NotImplementedError
+    rows = [
+        {
+            "product_name": "  laptop stand  ",
+            "customer_email": "  USER@EXAMPLE.COM  ",
+            "category": "accessories",
+        }
+    ]
+
+    original = [
+        {
+            "product_name": "  laptop stand  ",
+            "customer_email": "  USER@EXAMPLE.COM  ",
+            "category": "accessories",
+        }
+    ]
+
+    clean_fields(rows)
+
+    assert rows == original
