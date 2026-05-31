@@ -21,9 +21,13 @@ load_dotenv()
 
 def _required(name: str) -> str:
     """Read an env var; fail loudly if missing."""
-    # TODO 2: Read os.environ[name]; if not set, raise ValueError with a
-    # message that names the missing variable AND points at .env.example.
-    raise NotImplementedError("Implement _required: see TODO 2 in config.py")
+    try:
+        return os.environ[name]
+    except KeyError as error:
+        raise ValueError(
+            f"Missing required environment variable: {name}. "
+            "See .env.example for expected variable names."
+        ) from error
 
 
 # TODO 3: Replace the placeholder lines below by calling _required(...) for
@@ -31,5 +35,5 @@ def _required(name: str) -> str:
 # module by the rest of the pipeline as a relative import
 # (`from .config import INPUT_PATH, ...`), since the pipeline runs as
 # `python -m src.pipeline`.
-INPUT_PATH: str = ""   # TODO: _required("INPUT_PATH")
-OUTPUT_PATH: str = ""  # TODO: _required("OUTPUT_PATH")
+INPUT_PATH: str = _required("INPUT_PATH")
+OUTPUT_PATH: str = _required("OUTPUT_PATH")

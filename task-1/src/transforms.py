@@ -18,8 +18,12 @@ def remove_invalid(rows: list[dict]) -> list[dict]:
 
     Empty here means missing, "", or whitespace-only.
     """
-    # TODO: implement. Return a new list, do not mutate `rows`.
-    raise NotImplementedError
+    return [
+        {**row}
+        for row in rows
+        if row.get("product_name", "").strip() != ""
+        and float(row.get("price", 0)) >= 0
+    ]
 
 
 def clean_fields(rows: list[dict]) -> list[dict]:
@@ -31,8 +35,15 @@ def clean_fields(rows: list[dict]) -> list[dict]:
 
     Return a new list. Do not mutate the input rows.
     """
-    # TODO: implement.
-    raise NotImplementedError
+    return [
+        {
+            **row,
+            "product_name": row["product_name"].strip().title(),
+            "customer_email": row["customer_email"].strip().lower(),
+            "category": row.get("category", "").strip() or "Unknown",
+        }
+        for row in rows
+    ]
 
 
 def calculate_revenue(rows: list[dict], vat_rate: float = 0.21) -> list[dict]:
@@ -40,11 +51,22 @@ def calculate_revenue(rows: list[dict], vat_rate: float = 0.21) -> list[dict]:
 
     Round both to 2 decimal places. Coerce price/quantity from string if needed.
     """
-    # TODO: implement.
-    raise NotImplementedError
+    return [
+        {
+            **row,
+            "price": float(row["price"]),
+            "quantity": int(row["quantity"]),
+            "revenue": round(float(row["price"]) * int(row["quantity"]), 2),
+            "vat": round(float(row["price"]) * int(row["quantity"]) * vat_rate, 2),
+        }
+        for row in rows
+    ]
 
 
 def filter_zero_quantity(rows: list[dict]) -> list[dict]:
     """Remove rows where quantity is 0."""
-    # TODO: implement.
-    raise NotImplementedError
+    return [
+        {**row}
+        for row in rows
+        if int(row["quantity"]) != 0
+    ]
